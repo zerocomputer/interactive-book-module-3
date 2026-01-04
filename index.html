@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный учебник JavaScript для детей</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container-fluid {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            max-width: 1400px;
+            margin: 0 auto;
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .nav-tabs {
+            border-bottom: 3px solid #f0f0f0;
+            padding: 20px 30px 0;
+            gap: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            background: #f9f9f9;
+        }
+
+        .nav-link {
+            background: white;
+            border: 2px solid #ddd;
+            color: #333;
+            border-radius: 10px 10px 0 0;
+            padding: 12px 20px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            white-space: nowrap;
+        }
+
+        .nav-link:hover {
+            background: #f0f0f0;
+            border-color: #667eea;
+        }
+
+        .nav-link.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .nav-link .badge {
+            margin-left: 8px;
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .lesson-panel {
+            flex: 0 0 60%;
+            padding: 40px;
+            border-right: 2px solid #f0f0f0;
+            overflow-y: auto;
+            background: white;
+        }
+
+        .code-panel {
+            flex: 0 0 40%;
+            display: flex;
+            flex-direction: column;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .lesson-title {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .lesson-description {
+            font-size: 16px;
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            background: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            border-radius: 5px;
+        }
+
+        .interactive-area {
+            background: #f5f5f5;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            border: 2px solid #e0e0e0;
+            min-height: 250px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .code-editor {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-label {
+            color: #999;
+            font-size: 12px;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .code-content {
+            flex: 1;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+            background: #2d2d2d;
+            padding: 4px 15px;
+            border-radius: 5px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-content pre {
+            margin: 0;
+            color: #d4d4d4;
+        }
+
+        .keyword { color: #569cd6; }
+        .function { color: #dcdcaa; }
+        .string { color: #ce9178; }
+        .comment { color: #6a9955; font-style: italic; }
+        .number { color: #b5cea8; }
+
+        /* Scrollbar styling */
+        .code-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .code-content::-webkit-scrollbar-track {
+            background: #2d2d2d;
+        }
+
+        .code-content::-webkit-scrollbar-thumb {
+            background: #555;
+            border-radius: 4px;
+        }
+
+        .code-content::-webkit-scrollbar-thumb:hover {
+            background: #777;
+        }
+
+        .progress-indicator {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .progress-item {
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .progress-item .circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 8px;
+            font-weight: bold;
+            color: white;
+            background: #ddd;
+        }
+
+        .progress-item.completed .circle {
+            background: #28a745;
+        }
+
+        .progress-item.current .circle {
+            background: #667eea;
+        }
+
+        button {
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+
+        input, select, textarea {
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        canvas {
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            background: white;
+            cursor: crosshair;
+        }
+
+        .display {
+            font-size: 32px;
+            font-weight: bold;
+            text-align: center;
+            color: #667eea;
+            padding: 20px;
+            background: white;
+            border-radius: 5px;
+            border: 2px solid #ddd;
+            margin-bottom: 20px;
+            word-break: break-all;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+
+            .lesson-panel, .code-panel {
+                flex: 0 0 auto;
+                border-right: none;
+                border-bottom: 2px solid #f0f0f0;
+            }
+
+            .code-panel {
+                max-height: 400px;
+            }
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .lesson-hint {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 12px;
+            margin-top: 15px;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #0c3d66;
+        }
+
+        .error-message {
+            color: #dc3545;
+            padding: 10px;
+            background: #f8d7da;
+            border-radius: 5px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚀 JavaScript для начинающих</h1>
+            <p>Интерактивный учебник программирования для детей 10+ лет</p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="nav-link active" data-lesson="1">
+                <span>1. Счётчик</span>
+                <span class="badge bg-warning text-dark" id="badge-1">✏️</span>
+            </button>
+            <button class="nav-link" data-lesson="2">
+                <span>2. Калькулятор</span>
+                <span class="badge bg-warning text-dark" id="badge-2">✏️</span>
+            </button>
+            <button class="nav-link" data-lesson="3">
+                <span>3. Угадай число</span>
+                <span class="badge bg-warning text-dark" id="badge-3">✏️</span>
+            </button>
+            <button class="nav-link" data-lesson="4">
+                <span>4. Рисовалка</span>
+                <span class="badge bg-warning text-dark" id="badge-4">✏️</span>
+            </button>
+            <button class="nav-link" data-lesson="5">
+                <span>5. Генератор чисел</span>
+                <span class="badge bg-warning text-dark" id="badge-5">✏️</span>
+            </button>
+            <button class="nav-link" data-lesson="6">
+                <span>6. Формы</span>
+                <span class="badge bg-warning text-dark" id="badge-6">✏️</span>
+            </button>
+            <button class="nav-link" data-lesson="7">
+                <span>7. Игра 🐷🍊</span>
+                <span class="badge bg-warning text-dark" id="badge-7">✏️</span>
+            </button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel - Interactive Lessons -->
+            <div class="lesson-panel">
+                <div class="tab-content active" id="tab-1"></div>
+                <div class="tab-content" id="tab-2"></div>
+                <div class="tab-content" id="tab-3"></div>
+                <div class="tab-content" id="tab-4"></div>
+                <div class="tab-content" id="tab-5"></div>
+                <div class="tab-content" id="tab-6"></div>
+                <div class="tab-content" id="tab-7"></div>
+            </div>
+
+            <!-- Right Panel - Code Editor -->
+            <div id="code-panel" class="code-panel" style="display: none;">
+                <div class="code-label">📝 Готовый код к уроку</div>
+                <div class="code-content" id="code-content">
+                    <pre id="code-pre">// Загрузка кода...</pre>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load all lesson content -->
+    <script src="js/lessons-content.js"></script>
+    <!-- Main navigation and functionality -->
+    <script src="js/main.js"></script>
+    <!-- Individual lesson scripts -->
+    <script src="js/lesson1.js"></script>
+    <script src="js/lesson2.js"></script>
+    <script src="js/lesson3.js"></script>
+    <script src="js/lesson4.js"></script>
+    <script src="js/lesson5.js"></script>
+    <script src="js/lesson6.js"></script>
+    <script src="js/lesson7.js"></script>
+</body>
+</html>
